@@ -1,0 +1,255 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Cyber-Security Audit — Groove Inc</title>
+<meta name="description" content="How Groove Inc audits a client platform: inter-service trust principles, and a read-only incident check for the PHP2Shell vulnerabilities.">
+<link rel="canonical" href="https://www.grooveinc.uk/security-audit.html">
+<meta property="og:site_name" content="Groove Inc">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cyber-Security Audit — Groove Inc">
+<meta property="og:description" content="How Groove Inc audits a client platform: inter-service trust principles, and a read-only incident check for the PHP2Shell vulnerabilities.">
+<meta property="og:url" content="https://www.grooveinc.uk/security-audit.html">
+<meta property="og:image" content="https://www.grooveinc.uk/images/groove-logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Cyber-Security Audit — Groove Inc">
+<meta name="twitter:description" content="How Groove Inc audits a client platform: inter-service trust principles, and a read-only incident check for the PHP2Shell vulnerabilities.">
+  <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Raleway:ital,wght@0,800;1,800&amp;family=Bricolage+Grotesque:ital,opsz,wght@1,12..96,700&amp;display=swap" rel="stylesheet"/>
+<link href="assets/css/site.css" rel="stylesheet"/>
+<style>
+/* Page-local styles for the audit page. Colours are Omega palette values only:
+   #205640 (secondary green), #819D7E (secondary sage), gold/olive/teal from site.css. */
+.audit-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:780px){.audit-grid{grid-template-columns:1fr}}
+.audit-card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;padding:24px 26px}
+.audit-card.ok{border-left-color:#205640}
+.audit-card.noted{border-left-color:var(--gold)}
+.audit-card.limit{border-left-color:var(--olive)}
+.audit-card h3{font-family:"Raleway",sans-serif;font-weight:800;font-size:1.05rem;margin:0 0 4px}
+.audit-card .tag{font-family:"Raleway",sans-serif;font-weight:800;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:12px}
+.audit-card.ok .tag{color:#205640}
+.audit-card.noted .tag{color:var(--gold-text)}
+.audit-card.limit .tag{color:var(--olive)}
+.audit-card p{margin:0;color:var(--muted);font-size:.95rem}
+.principles{list-style:none;margin:0;padding:0;counter-reset:pr}
+.principles li{display:grid;grid-template-columns:64px 1fr;gap:24px;padding:26px 0;border-bottom:1px solid var(--line);counter-increment:pr}
+.principles li:first-child{padding-top:0}
+.principles li:last-child{border-bottom:none}
+.principles li:before{content:counter(pr,decimal-leading-zero);font-family:"Bricolage Grotesque",serif;font-style:italic;font-weight:700;font-size:2rem;color:var(--gold-text);line-height:1.1}
+.principles h3{font-family:"Raleway",sans-serif;font-weight:800;font-size:1.15rem;margin:0 0 8px}
+.principles p{margin:0;color:var(--muted)}
+.on-blue .principles li{border-bottom-color:rgba(255,255,255,.16)}
+.on-blue .principles li:before{color:var(--gold-soft)}
+.on-blue .principles p{color:rgba(255,255,255,.8)}
+.audit-table{width:100%;border-collapse:collapse}
+.audit-table th,.audit-table td{text-align:left;padding:16px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.92rem}
+.audit-table th{font-family:"Raleway",sans-serif;font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--teal-text)}
+.audit-table td:first-child{font-family:"Raleway",sans-serif;font-weight:800;min-width:150px}
+.audit-table td{color:var(--muted)}
+.audit-table td:first-child{color:var(--ink)}
+@media (max-width:620px){
+  .audit-table thead{display:none}
+  .audit-table,.audit-table tbody,.audit-table tr,.audit-table td{display:block;width:100%}
+  .audit-table tr{padding:16px 0;border-bottom:1px solid var(--line)}
+  .audit-table td{border:none;padding:4px 0}
+  .audit-table td:first-child{min-width:0}
+}
+.chip{display:inline-block;font-family:"Raleway",sans-serif;font-weight:800;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.chip.ok{color:#205640;background:#e4ece6}
+.chip.noted{color:var(--gold-text);background:#f2ecd9}
+.chip.na{color:var(--muted);background:#ecedea}
+.timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--gold-soft);max-width:760px}
+.timeline li{position:relative;padding:0 0 26px 28px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li:before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--blue);border:2px solid var(--paper)}
+.timeline .when{font-family:"Raleway",sans-serif;font-weight:800;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-text);display:block;margin-bottom:4px}
+.timeline p{margin:0;color:var(--muted)}
+.source-list{margin:0;padding-left:20px}
+.source-list li{margin-bottom:8px;color:var(--muted)}
+.source-list a{color:var(--teal-text);text-decoration:underline}
+.scope-note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-size:.92rem;color:var(--muted);margin-top:28px;max-width:70ch}
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="header-row">
+<a class="brand" href="index.html"><img alt="Groove Inc" class="brand-mark-img" src="images/groove-logo.png"/></a>
+<nav aria-label="Primary navigation" class="nav" id="primaryNav">
+<a href="document.html"><span data-i18n="s1">The Omega Document</span></a>
+<a href="solutions.html"><span data-i18n="s2">Solutions</span></a>
+<a href="journey.html"><span data-i18n="s3">Journey</span></a>
+<a class="nav-cta" href="contact.html"><span data-i18n="s4">Start a conversation</span></a>
+</nav>
+<button aria-expanded="false" class="menu-toggle" id="mobileToggle">☰</button>
+</div>
+</header>
+<div class="nav-drawer-overlay" id="navOverlay"></div>
+<nav class="mobile-drawer" id="mobileDrawer">
+<button aria-label="Close menu" class="drawer-close" id="drawerClose">✕</button>
+<a href="document.html"><span data-i18n="s1">The Omega Document</span></a>
+<a href="solutions.html"><span data-i18n="s2">Solutions</span></a>
+<a href="journey.html"><span data-i18n="s3">Journey</span></a>
+<a class="nav-cta" href="contact.html"><span data-i18n="s4">Start a conversation</span></a>
+</nav>
+
+<div class="page-header">
+<div class="wrap">
+<div class="crumb"><a href="index.html">Home</a> / Cyber-security audit</div>
+<h1>Cyber-security audit</h1>
+<p class="lead">How we review the security of a client platform we build and run: the trust rules between its services, and a read-only incident check after a critical PHP vulnerability.</p>
+</div>
+</div>
+
+<section class="section">
+<div class="section-heading">
+<span class="section-kicker">THE ENGAGEMENT</span>
+<h2>Measured, not assumed.</h2>
+</div>
+<div class="prose">
+<p>The same discipline that governs an Omega Document governs our security work: every claim is checked against the running system, and anything we could not check is listed as a gap rather than presented as safe. This audit covers a multi-service client platform hosted on AWS, made up of an API, an identity service that issues tokens, a web application and a self-hosted file-collaboration service.</p>
+<p>It has two parts. The first records the rules that decide how much one service may trust another. The second is the incident record for the PHP2Shell vulnerabilities, which affected the platform's collaboration service. Client, account and resource names are left out of this public version.</p>
+</div>
+</section>
+
+<section class="section on-blue" style="max-width:none;">
+<div style="max-width:var(--max);margin:auto;">
+<div class="section-heading">
+<span class="section-kicker">PART 1 · TRUST &amp; TRANSPORT</span>
+<h2>Who calls whom matters more than how.</h2>
+</div>
+<ol class="principles">
+<li><div><h3>Risk follows transport and trust direction</h3><p>For any data flow between services, the exposure to interception or tampering is set by transport security (TLS, or mutual TLS) and by which side is trusted to initiate. Whether the call is synchronous or asynchronous does not change it.</p></div></li>
+<li><div><h3>Pull, don't push, into a token issuer</h3><p>A downstream service that pushes changes into the service that issues tokens inverts the trust relationship and opens a privilege-escalation path. That pattern is only acceptable with mutual TLS, signed payloads and replay protection. The preferred design keeps the token issuer as the initiator: it pulls.</p></div></li>
+<li><div><h3>No shared databases across the boundary</h3><p>The identity service never reads another service's database directly. This is ruled out permanently on architectural-boundary grounds, not weighed case by case.</p></div></li>
+<li><div><h3>Applied: the role-change channel</h3><p>Role changes travel from the API to the identity service through a managed event bus and queue, and the identity service polls the queue on a schedule. Nothing calls into the token issuer, so it is a pull model. Its protection comes from IAM-signed requests scoped by least privilege (only the event rule may send, only the identity service may receive), TLS for transport, and an idempotency guard that applies an event only if it is strictly newer than the stored state, so a replayed or duplicate message has no effect.</p></div></li>
+</ol>
+</div>
+</section>
+
+<section class="section">
+<div class="section-heading">
+<span class="section-kicker">PART 2 · INCIDENT RECORD</span>
+<h2>PHP2Shell on the collaboration service.</h2>
+<p style="color:var(--muted);margin-top:12px;">Checked 1 November 2026. Every check was read-only; no infrastructure or configuration was changed during the audit.</p>
+</div>
+
+<div class="audit-grid">
+<div class="audit-card noted"><span class="tag">Exposure · 17 Oct to 28 Oct 2026</span><h3>One release behind the fix</h3><p>The service ran PHP 8.3.35 under Apache's mod_php, one release below the fixed 8.3.36. Startup banners confirm the vulnerable version on 17 and 27 October.</p></div>
+<div class="audit-card ok"><span class="tag">Current state · Fixed</span><h3>Patched and mitigated</h3><p>The running service reports PHP 8.3.36, built 28 October 2026. The interim mitigation for the third, undisclosed issue (upload progress tracking switched off) is in place.</p></div>
+<div class="audit-card ok"><span class="tag">Exploitation · None found</span><h3>No sign of attack in the logs</h3><p>During the exposure window only load-balancer health checks reached the web server. Afterwards the traffic is ordinary signed-in use. No server errors, no worker crashes or memory faults, and no PHP requests outside the application's normal entry points.</p></div>
+<div class="audit-card limit"><span class="tag">Limits · Stated plainly</span><h3>Absence of evidence, not proof</h3><p>This covers the logs that could be reached. Some sources were not examined, and the memory of the workers that ran the vulnerable version no longer exists. Follow-up checks are agreed with the client.</p></div>
+</div>
+</section>
+
+<section class="section" style="padding-top:0;">
+<div class="section-heading">
+<span class="section-kicker">THE VULNERABILITY</span>
+<h2>What PHP2Shell is.</h2>
+</div>
+<div class="prose">
+<p>PHP2Shell is a pair of critical PHP flaws: CVE-2026-109618, an out-of-memory corruption, and CVE-2026-109619, a use-after-free through stale state carried between requests on the same worker. Both allow unauthenticated remote code execution, are rated CVSS 9.2, and have been exploited since 17 October 2026. The fixed releases are PHP 8.5.12, 8.4.27, 8.3.36 and 8.2.35; PHP 8.1 and older get no official fix. A third issue, CVE-2026-115560, has no public details, and the interim mitigation is <code>session.upload_progress.enabled=0</code>. Updating packages does not patch running servers until every worker restarts.</p>
+</div>
+</section>
+
+<section class="section" style="padding-top:0;">
+<div class="section-heading">
+<span class="section-kicker">TIMELINE · UTC</span>
+<h2>How the window opened and closed.</h2>
+</div>
+<ul class="timeline">
+<li><span class="when">17 Oct 2026</span><p>Web server starts with PHP 8.3.35 (vulnerable). Exploitation attempts are reported worldwide from the same day.</p></li>
+<li><span class="when">27 Oct 2026</span><p>A redeployment starts the server again, still on PHP 8.3.35.</p></li>
+<li><span class="when">28 Oct 2026</span><p>The PHP 8.3.36 build that runs today is produced.</p></li>
+<li><span class="when">30 Oct 2026</span><p>Log volume roughly doubles as deployments and testing begin.</p></li>
+<li><span class="when">1 Nov 2026</span><p>Audit run: the live service is confirmed on 8.3.36. The exact day the fixed image went live falls between 27 October and 1 November and is not established.</p></li>
+</ul>
+</section>
+
+<section class="section" style="padding-top:0;">
+<div class="section-heading">
+<span class="section-kicker">CHECKS RUN</span>
+<h2>What we looked at, and what it showed.</h2>
+</div>
+<div class="table-scroll" style="margin-top:0;">
+<table class="audit-table">
+<thead><tr><th>Check</th><th>Method and finding</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>PHP version</td><td>Command run inside the live application container: PHP 8.3.36.</td><td><span class="chip ok">Fixed</span></td></tr>
+<tr><td>PHP settings</td><td>Upload progress tracking is off, the interim mitigation for CVE-2026-115560.</td><td><span class="chip ok">Mitigation on</span></td></tr>
+<tr><td>Log retention</td><td>The service's log group never expires, so its full history since creation was available.</td><td><span class="chip ok">Complete</span></td></tr>
+<tr><td>Traffic volume</td><td>Lines per day across the window match three load-balancer nodes polling a health endpoint every 30 seconds, with no spike.</td><td><span class="chip ok">No spike</span></td></tr>
+<tr><td>Requests during exposure</td><td>Outside health checks, the only lines from 17 to 30 October are container startup and shutdown messages.</td><td><span class="chip ok">None</span></td></tr>
+<tr><td>Spoofed health checks</td><td>All 136,896 lines carrying the load balancer's health-check agent were plain requests to the health endpoint from load-balancer addresses. No other method, path or query used that agent.</td><td><span class="chip ok">Clean</span></td></tr>
+<tr><td>Unusual PHP entry points</td><td>No request for any PHP file outside the application's normal entry points.</td><td><span class="chip ok">None</span></td></tr>
+<tr><td>Server errors</td><td>No 5xx responses since traffic resumed. The client errors are explained by normal application behaviour, with no scanner-style paths such as <code>.env</code>, <code>wp-login</code> or <code>phpinfo</code>.</td><td><span class="chip ok">No 5xx</span></td></tr>
+<tr><td>Crash and memory signatures</td><td>Search of every line since 17 October for segmentation faults, abnormal worker exits, core dumps, allocator errors, stack smashing and double frees. The web server's error output goes to the same log, so a worker that crashed mid-request would still appear.</td><td><span class="chip ok">No matches</span></td></tr>
+<tr><td>Items for follow-up</td><td>A small number of log entries and adjacent systems need a closer look. They are tracked privately with the client and not detailed here.</td><td><span class="chip noted">With client</span></td></tr>
+<tr><td>Out of scope this round</td><td>Edge-layer logs, the application's own log, and file-integrity checks were not part of this pass.</td><td><span class="chip na">Not checked</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="section" style="padding-top:0;">
+<div class="section-heading">
+<span class="section-kicker">WHAT CARRIES OVER</span>
+<h2>Lessons for any PHP host.</h2>
+</div>
+<ol class="principles">
+<li><div><h3>Restart, then verify the running binary</h3><p>A patched package is not a patched server. Check the version reported by the live process, not the one in the build file.</p></div></li>
+<li><div><h3>Pin images by digest</h3><p>A floating <code>:latest</code> tag makes "which version was live on which day" a reconstruction. A pinned digest makes it a recorded fact.</p></div></li>
+<li><div><h3>Keep logs long enough to answer the question</h3><p>This audit was possible because the log group had no expiry. Retention decides what an investigation can prove.</p></div></li>
+<li><div><h3>Write down what was not checked</h3><p>An audit that lists its own gaps is one a client can act on. One that does not invites false confidence.</p></div></li>
+</ol>
+<div class="scope-note">This public page is an edited version of the audit delivered to the client. Identifiers, internal names and open follow-up items have been removed; the findings and method are unchanged.</div>
+</section>
+
+<section class="section" style="padding-top:0;">
+<div class="section-heading">
+<span class="section-kicker">SOURCES</span>
+<h2>Public advisories.</h2>
+</div>
+<ul class="source-list">
+<li><a href="https://www.tenable.com/blog/php2shell-cve-2026-109618-cve-2026-109619-frequently-asked-questions-about-critical-php-remote" target="_blank" rel="noopener">Tenable: PHP2Shell frequently asked questions</a></li>
+<li><a href="https://www.ncsc.gov.uk/news/critical-security-issue-affecting-php" target="_blank" rel="noopener">NCSC: Critical security issue affecting PHP</a></li>
+<li><a href="https://cert.europa.eu/publications/security-advisories/2026-018" target="_blank" rel="noopener">CERT-EU security advisory 2026-018</a></li>
+</ul>
+</section>
+
+<section class="section" style="padding-top:0;">
+<div class="cta-card">
+<div>
+<h2>Want your platform checked the same way?</h2>
+<p>Read-only first, findings measured, gaps written down.</p>
+</div>
+<a class="button button-dark" href="contact.html">Start a conversation</a>
+</div>
+</section>
+
+<footer class="footer">
+<div class="footer-row">
+<div>
+<img alt="Groove Inc" class="footer-mark" src="images/groove-logo.png"/>
+<div class="footer-links">
+<a href="document.html">The Omega Document</a>
+<a href="solutions.html">Solutions</a>
+<a href="journey.html">Journey</a>
+<a href="contact.html">Contact</a>
+</div>
+</div>
+<div class="footer-meta">
+<p>Different Goals — Different Solutions</p>
+<p>Fynshovedvej 584, 5390 Martofte, Denmark · +45 3115 5327 · admin@grooveinc.dk</p>
+<p>Groove Inc is a trading name of Staalbaek IT Dev ApS, Denmark (CVR <em>41564571</em>).</p>
+</div>
+</div>
+<div class="footer-bottom">© 2026 Groove Inc · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a><br>Groove Inc is Danish-founded and market-fluent in both Denmark and the UK — two markets, one standard of work, built on decades of cross-border experience.</div>
+</footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
