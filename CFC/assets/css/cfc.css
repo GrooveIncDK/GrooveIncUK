@@ -1,0 +1,171 @@
+/* Circular Futures Collective — grooveinc.uk/CFC
+   Mirrors the look and content of the CFC Notion site (circular-futures-collective.notion.site).
+   Built by Groove Inc as a hand-off mock-up for the CFC team. */
+
+:root{
+  --bg:#ffffff;
+  --cream:#fbfaf1;
+  --ink:#2c2c2b;
+  --muted:#6b6b68;
+  --teal:#1f4f43;
+  --pink-bg:#fae9f1;
+  --pink:#b5567e;
+  --pink-strong:#d6487e;
+  --border:#e7e3d6;
+  --radius:14px;
+  --maxw:920px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.6;
+  overflow-wrap:break-word;
+  word-break:break-word;
+}
+h1,h2,h3,.eyebrow,.logo-word{
+  font-family:"Quicksand","Segoe UI",sans-serif;
+  font-weight:700;
+}
+a{color:var(--pink);}
+img{max-width:100%;display:block;}
+
+/* ---------- header / nav ---------- */
+.site-header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:14px 24px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(4px);
+  z-index:50;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);}
+.brand img{width:34px;height:34px;border-radius:50%;}
+.logo-word{font-size:1.05rem;letter-spacing:.02em;}
+.site-nav{display:flex;flex-wrap:wrap;gap:4px 2px;}
+.site-nav a{
+  color:var(--ink);text-decoration:none;font-size:.92rem;padding:8px 10px;border-radius:8px;
+}
+.site-nav a:hover,.site-nav a.current{background:var(--pink-bg);color:var(--pink-strong);}
+.nav-toggle{display:none;}
+
+/* ---------- hero banner ---------- */
+.hero-banner{background:var(--cream);border-bottom:1px solid var(--border);}
+.hero-banner img{max-width:var(--maxw);margin:0 auto;width:100%;}
+
+/* ---------- content layout ---------- */
+main{max-width:var(--maxw);margin:0 auto;padding:40px 24px 20px;}
+.eyebrow{color:var(--muted);font-weight:600;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;}
+h1.page-title{font-size:2.3rem;margin:4px 0 20px;}
+h2.section-title{color:var(--pink);font-size:1.4rem;margin:40px 0 10px;border-bottom:1px solid var(--border);padding-bottom:10px;}
+h3{font-size:1.1rem;margin:22px 0 6px;}
+p{margin:0 0 16px;}
+hr.rule{border:none;border-top:1px solid var(--border);margin:24px 0;}
+
+.callout{
+  background:var(--pink-bg);border-radius:var(--radius);padding:22px 26px;
+  font-weight:700;font-size:1.15rem;margin:0 0 24px;
+}
+.callout a{color:var(--pink-strong);}
+
+.quote-block{
+  border-left:3px solid var(--ink);padding:4px 0 4px 18px;font-style:italic;font-weight:600;margin:0 0 20px;
+}
+
+/* ---------- link / nav buttons that jump to other sections of the Notion site ---------- */
+.link-row{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0;}
+.link-btn{
+  display:flex;align-items:center;gap:10px;background:var(--pink-bg);border-radius:10px;
+  padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:700;font-size:.92rem;
+  letter-spacing:.03em;flex:1 1 160px;
+}
+.link-btn:hover{background:#f6d7e4;}
+.link-btn .arrow{
+  width:26px;height:26px;border-radius:50%;background:var(--pink-strong);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex:none;font-size:.85rem;
+}
+
+/* ---------- connected-model icon grid ---------- */
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0 10px;}
+.icon-card{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:#fff;}
+.icon-card img{width:100%;}
+.img-note{color:var(--muted);font-size:.85rem;font-style:italic;margin:-6px 0 18px;}
+
+/* ---------- needs / model cards ---------- */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:16px 0 10px;}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.card h3{margin-top:0;color:var(--teal);}
+
+/* ---------- outcomes / praxis / funding tables ---------- */
+table.cfc-table{width:100%;border-collapse:collapse;margin:16px 0 28px;font-size:.93rem;}
+table.cfc-table th,table.cfc-table td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top;}
+table.cfc-table th{background:var(--cream);color:var(--teal);}
+
+/* ---------- team ---------- */
+.team-section-label{color:var(--muted);font-weight:700;letter-spacing:.06em;font-size:.82rem;text-transform:uppercase;margin:34px 0 4px;}
+.team-member{display:flex;gap:18px;padding:20px 0;border-bottom:1px solid var(--border);}
+.team-member img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none;}
+.team-member .pronouns{color:var(--muted);font-size:.88rem;margin:2px 0 8px;}
+.team-member .role{border-left:3px solid var(--teal);padding-left:10px;margin:0 0 10px;}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;}
+.pill-link{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;
+  padding:6px 14px;font-size:.82rem;text-decoration:none;color:var(--ink);
+}
+.pill-link:hover{border-color:var(--pink);color:var(--pink);}
+
+/* ---------- timeline (The Pilot) ---------- */
+.timeline{margin:18px 0 10px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.timeline-row{display:grid;grid-template-columns:230px 1fr;border-top:1px solid var(--border);}
+.timeline-row:first-child{border-top:none;}
+.timeline-row .tl-label{padding:12px 14px;font-weight:600;font-size:.86rem;background:var(--cream);}
+.timeline-row .tl-bar-wrap{position:relative;padding:12px 10px;}
+.tl-bar{height:14px;border-radius:7px;background:var(--pink);opacity:.85;}
+.tl-dates{color:var(--muted);font-size:.78rem;margin-top:4px;}
+
+/* ---------- events / updates cards ---------- */
+.post-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:16px 0 10px;}
+.post-card{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+.post-card .tag{display:inline-block;background:var(--pink-bg);color:var(--pink-strong);font-size:.75rem;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:8px;}
+.post-card h3{margin:4px 0 4px;font-size:1rem;}
+.post-card .meta{color:var(--muted);font-size:.82rem;}
+
+/* ---------- lightbox for "click to expand" images ---------- */
+.lightbox-trigger{cursor:zoom-in;}
+#lightbox-overlay{
+  display:none;position:fixed;inset:0;background:rgba(20,18,16,.85);z-index:200;
+  align-items:center;justify-content:center;padding:30px;
+}
+#lightbox-overlay.open{display:flex;}
+#lightbox-overlay img{max-width:92vw;max-height:88vh;border-radius:10px;}
+#lightbox-overlay .lb-close{
+  position:absolute;top:18px;right:24px;color:#fff;font-size:1.8rem;cursor:pointer;line-height:1;
+}
+
+/* ---------- footer ---------- */
+footer.site-footer{background:var(--cream);border-top:1px solid var(--border);margin-top:40px;}
+.footer-inner{max-width:var(--maxw);margin:0 auto;padding:36px 24px;}
+.footer-top{display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;margin-bottom:28px;}
+.footer-top h3{margin:0 0 8px;font-size:.95rem;}
+.footer-social a{margin-right:14px;color:var(--teal);text-decoration:none;font-weight:600;}
+.footer-bottom{
+  border-top:1px solid var(--border);padding-top:20px;display:flex;flex-wrap:wrap;
+  justify-content:space-between;gap:24px;
+}
+.footer-nav{display:flex;flex-direction:column;gap:6px;}
+.footer-nav a{color:var(--ink);text-decoration:none;font-size:.92rem;}
+.footer-nav a:hover{color:var(--pink);}
+.footer-org{font-size:.88rem;color:var(--muted);max-width:360px;}
+.signup-btn{
+  display:inline-flex;align-items:center;gap:8px;background:var(--pink-strong);color:#fff;
+  border-radius:10px;padding:12px 20px;font-weight:700;text-decoration:none;font-size:.9rem;margin-top:10px;
+}
+.signup-btn:hover{background:var(--pink);}
+
+@media (max-width:760px){
+  .site-header{flex-direction:column;align-items:flex-start;}
+  .site-nav{gap:2px;}
+  .timeline-row{grid-template-columns:1fr;}
+}
